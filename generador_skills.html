@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generador de skills y commands — Curso OpenCode</title>
+<style>
+  :root { --azul:#1f4e79; --verde:#2e86ab; --fondo:#f4f7fa; --gris:#64748b; }
+  * { box-sizing:border-box; }
+  body { font-family:"Segoe UI",Arial,sans-serif; margin:0; background:var(--fondo); color:#222; line-height:1.45; }
+  header { background:var(--azul); color:#fff; padding:22px 28px; }
+  header h1 { margin:0; font-size:25px; }
+  header p { margin:6px 0 0; opacity:.92; font-size:15px; }
+  main { max-width:1080px; margin:22px auto 60px; padding:0 16px; }
+  .panel { background:#fff; border-radius:14px; padding:22px; margin-bottom:18px; box-shadow:0 3px 14px #0001; }
+  h2 { color:var(--azul); font-size:21px; margin:0 0 14px; }
+  label { font-weight:700; display:block; margin:14px 0 5px; color:#1e293b; font-size:15px; }
+  textarea, select, input { width:100%; padding:11px 12px; border:2px solid #cbd5e1; border-radius:10px; font-size:16px; font-family:inherit; }
+  textarea { min-height:96px; resize:vertical; }
+  textarea:focus, select:focus, input:focus { outline:none; border-color:var(--verde); }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:720px){ .row{ grid-template-columns:1fr; } }
+  button { background:var(--azul); color:#fff; border:0; padding:12px 20px; border-radius:9px; font-size:16px; cursor:pointer; margin-top:16px; }
+  button:hover { background:var(--verde); }
+  button.chico { padding:7px 13px; font-size:13px; margin:8px 6px 0 0; background:#e2e8f0; color:#1e293b; }
+  button.chico:hover { background:#cbd5e1; }
+  .presets { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+  .preset { background:#eef7fb; border:1px solid #b9dcec; color:#164e63; padding:7px 12px; border-radius:999px; font-size:13px; cursor:pointer; margin:0; }
+  .preset:hover { background:#d9eefa; }
+  .card { border:1px solid #dbe3ec; border-radius:12px; padding:16px; margin-bottom:14px; background:#fbfdff; }
+  .card h3 { margin:0 0 8px; color:var(--azul); font-size:17px; }
+  pre { background:#0f172a; color:#e2e8f0; padding:14px; border-radius:10px; white-space:pre-wrap; word-break:break-word; font-family:Consolas,monospace; font-size:13px; overflow-x:auto; max-height:420px; }
+  .pista { background:#eef7fb; border-left:5px solid var(--verde); padding:12px 14px; border-radius:6px; margin:10px 0; font-size:14px; }
+  .aviso { background:#fff8e1; border-left:5px solid #f9a825; padding:12px 14px; border-radius:6px; font-size:14px; }
+  .ok { background:#e8f7ee; border-left:5px solid #2e7d32; padding:10px 14px; border-radius:6px; font-size:14px; }
+  code { background:#eef2f7; padding:2px 6px; border-radius:4px; font-size:13px; }
+  .oculto { display:none; }
+  ol.instrucciones { margin:8px 0 0 18px; padding:0; font-size:14px; }
+  ol.instrucciones li { margin-bottom:6px; }
+  .check { display:block; margin:6px 0; font-size:14px; }
+  .check input { width:auto; margin-right:8px; }
+  footer { text-align:center; color:var(--gris); font-size:13px; margin:30px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Generador de skills y commands</h1>
+  <p>Curso-taller de OpenCode · archivo local, funciona sin internet. Escribe qué quieres y te ayudo a redactarlo, crear tu SKILL.md y tu command.</p>
+</header>
+<main>
+
+  <div class="panel">
+    <h2>1. ¿Qué quieres que OpenCode haga por ti?</h2>
+    <div class="presets">
+      <button class="preset" onclick="preset('resumen')">Resumen escolar</button>
+      <button class="preset" onclick="preset('correo')">Correo formal</button>
+      <button class="preset" onclick="preset('planeacion')">Planeación didáctica</button>
+      <button class="preset" onclick="preset('juego')">Juego HTML</button>
+      <button class="preset" onclick="preset('cotejo')">Lista de cotejo</button>
+      <button class="preset" onclick="preset('explicar')">Explicar un tema</button>
+    </div>
+    <label for="deseo">Escríbelo con tus palabras</label>
+    <textarea id="deseo" placeholder="Ejemplo: quiero que resuma los apuntes de mi clase en cinco ideas principales, en español sencillo, para repasar antes del examen."></textarea>
+
+    <div class="row">
+      <div>
+        <label for="publico">¿Para quién es el resultado?</label>
+        <select id="publico">
+          <option value="un alumno de secundaria">Alumnos de secundaria</option>
+          <option value="un alumno de preparatoria">Alumnos de preparatoria</option>
+          <option value="un estudiante universitario">Estudiantes universitarios</option>
+          <option value="un docente">Docentes</option>
+          <option value="un público general">Público general</option>
+          <option value="mi jefe o una coordinación">Autoridades o coordinación</option>
+        </select>
+      </div>
+      <div>
+        <label for="formato">¿En qué formato quieres el resultado?</label>
+        <select id="formato">
+          <option value="una lista numerada de cinco ideas">Lista numerada</option>
+          <option value="una tabla de dos columnas">Tabla</option>
+          <option value="un texto breve de un párrafo">Párrafo breve</option>
+          <option value="un correo formal con saludo y despedida">Correo formal</option>
+          <option value="un archivo de Word (.docx)">Archivo de Word</option>
+          <option value="un juego en un archivo HTML">Juego HTML</option>
+          <option value="un documento con instrucciones paso a paso">Pasos numerados</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="frecuencia">¿Lo vas a repetir seguido?</label>
+        <select id="frecuencia">
+          <option value="ambos">Sí, seguido: skill y command</option>
+          <option value="skill">Sí, pero lo activo por tema: skill</option>
+          <option value="command">Es más bien un atajo: command</option>
+          <option value="ninguno">No, es ocasional: solo petición</option>
+        </select>
+      </div>
+      <div>
+        <label for="nombre">Nombre corto (opcional)</label>
+        <input id="nombre" placeholder="ej. resumen-escolar">
+      </div>
+    </div>
+
+    <button onclick="generar()">Generar petición, skill y command</button>
+  </div>
+
+  <div id="resultados" class="oculto">
+    <div class="panel">
+      <h2>2. Así conviene escribir tu petición</h2>
+      <div class="pista" id="pista"></div>
+      <div class="card">
+        <h3>Petición lista para copiar</h3>
+        <pre id="prompt"></pre>
+        <button class="chico" onclick="copiar('prompt')">Copiar</button>
+      </div>
+    </div>
+
+    <div class="panel" id="panelSkill">
+      <h2>3. Tu skill (SKILL.md)</h2>
+      <div class="ok" id="rutaSkill"></div>
+      <div class="card">
+        <h3>Contenido del archivo</h3>
+        <pre id="skill"></pre>
+        <button class="chico" onclick="copiar('skill')">Copiar</button>
+        <button class="chico" onclick="descargar('skill','SKILL.md')">Descargar SKILL.md</button>
+      </div>
+      <h2>4. Cómo instalarla en tu computadora</h2>
+      <ol class="instrucciones">
+        <li>Abre la carpeta de tu proyecto en OpenCode.</li>
+        <li>Activa la opción de ver archivos ocultos en el Explorador de Windows.</li>
+        <li>Crea la carpeta <code>.opencode</code> y dentro <code>skills</code>.</li>
+        <li>Dentro, crea la carpeta con el identificador de tu skill.</li>
+        <li>Guarda el archivo que descargaste como <code>SKILL.md</code> dentro de esa carpeta.</li>
+        <li>En OpenCode escribe <code>@identificador</code> y pega tu texto. La skill se carga.</li>
+      </ol>
+    </div>
+
+    <div class="panel" id="panelCommand">
+      <h2>5. Tu command (atajo con /)</h2>
+      <div class="ok" id="rutaCommand"></div>
+      <div class="card">
+        <h3>Contenido del archivo</h3>
+        <pre id="command"></pre>
+        <button class="chico" onclick="copiar('command')">Copiar</button>
+        <button class="chico" onclick="descargar('command','command.md')">Descargar command</button>
+      </div>
+      <p class="pista">Se guarda en <code>.opencode/commands/&lt;nombre&gt;.md</code> y se ejecuta escribiendo <code>/nombre tu texto</code>.</p>
+    </div>
+
+    <div class="panel">
+      <h2>6. Revisa antes de usarla</h2>
+      <label class="check"><input type="checkbox"> El nombre está en minúsculas y con guiones.</label>
+      <label class="check"><input type="checkbox"> La description dice cuándo debe usarse.</label>
+      <label class="check"><input type="checkbox"> Los pasos son concretos y se pueden seguir.</label>
+      <label class="check"><input type="checkbox"> Incluye una regla para no inventar datos.</label>
+      <label class="check"><input type="checkbox"> La probé con un texto real y el resultado salió bien.</label>
+      <div class="aviso"><strong>Recuerda:</strong> una skill no hace magia. Si el resultado sale mal, cambia el modelo, revisa la petición o mejora los pasos de la skill.</div>
+    </div>
+  </div>
+</main>
+<footer>Curso-taller OpenCode · Herramienta local · Se puede abrir con doble clic sin internet</footer>
+
+<script>
+var PRESETS = {
+  resumen: {
+    deseo: "Quiero que resuma los apuntes de mi clase en cinco ideas principales, en español sencillo, para repasar antes del examen.",
+    publico: "un alumno de preparatoria",
+    formato: "una lista numerada de cinco ideas",
+    frecuencia: "ambos",
+    nombre: "resumen-escolar"
+  },
+  correo: {
+    deseo: "Necesito redactar un correo formal para justificar una falta o pedir información en la escuela.",
+    publico: "mi jefe o una coordinación",
+    formato: "un correo formal con saludo y despedida",
+    frecuencia: "command",
+    nombre: "correo-formal"
+  },
+  planeacion: {
+    deseo: "Quiero que me ayude a preparar una planeación de clase con objetivo, actividades, tiempos y evaluación.",
+    publico: "un docente",
+    formato: "un documento con instrucciones paso a paso",
+    frecuencia: "skill",
+    nombre: "planeacion-clase"
+  },
+  juego: {
+    deseo: "Quiero crear un juego de preguntas y respuestas sobre un tema escolar, que se abra en el navegador con doble clic.",
+    publico: "un alumno de secundaria",
+    formato: "un juego en un archivo HTML",
+    frecuencia: "skill",
+    nombre: "juego-html"
+  },
+  cotejo: {
+    deseo: "Quiero generar una lista de cotejo para evaluar el trabajo de mis alumnos.",
+    publico: "un docente",
+    formato: "una tabla de dos columnas",
+    frecuencia: "skill",
+    nombre: "lista-cotejo"
+  },
+  explicar: {
+    deseo: "Quiero que me explique un tema difícil con palabras sencillas y un ejemplo de la vida diaria.",
+    publico: "un alumno de secundaria",
+    formato: "un texto breve de un párrafo",
+    frecuencia: "ninguno",
+    nombre: "explicar-tema"
+  }
+};
+
+function preset(clave) {
+  var p = PRESETS[clave];
+  document.getElementById('deseo').value = p.deseo;
+  document.getElementById('publico').value = p.publico;
+  document.getElementById('formato').value = p.formato;
+  document.getElementById('frecuencia').value = p.frecuencia;
+  document.getElementById('nombre').value = p.nombre;
+  document.getElementById('resultados').classList.add('oculto');
+}
+
+function kebab(texto) {
+  return (texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'mi-tarea';
+}
+
+function nombreAutomatico(texto) {
+  var vacias = ['quiero','necesito','deseo','que','me','ayude','ayudame','a','el','la','los','las','de','del','un','una','unos','unas','en','para','por','con','y','o','mi','mis','tu','tus','su','sus','se','lo','le','al','como','cuando','sobre'];
+  var palabras = (texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .split(/[^a-z0-9]+/).filter(function(p){ return p.length > 2 && vacias.indexOf(p) === -1; });
+  return kebab(palabras.slice(0, 3).join(' '));
+}
+
+function capitalizar(t) {
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+}
+
+function copiar(id) {
+  var texto = document.getElementById(id).textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(texto).then(function(){ alert('Copiado al portapapeles.'); });
+  } else {
+    var area = document.createElement('textarea');
+    area.value = texto;
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand('copy');
+    document.body.removeChild(area);
+    alert('Copiado al portapapeles.');
+  }
+}
+
+function descargar(id, nombreArchivo) {
+  var texto = document.getElementById(id).textContent;
+  var blob = new Blob([texto], { type: 'text/markdown;charset=utf-8' });
+  var enlace = document.createElement('a');
+  enlace.href = URL.createObjectURL(blob);
+  enlace.download = nombreArchivo;
+  document.body.appendChild(enlace);
+  enlace.click();
+  document.body.removeChild(enlace);
+}
+
+function generar() {
+  var deseo = document.getElementById('deseo').value.trim();
+  if (!deseo) { alert('Escribe primero qué quieres que haga OpenCode.'); return; }
+  var publico = document.getElementById('publico').value;
+  var formato = document.getElementById('formato').value;
+  var frecuencia = document.getElementById('frecuencia').value;
+  var nombre = kebab(document.getElementById('nombre').value || nombreAutomatico(deseo));
+  if (!nombre) { nombre = 'mi-tarea'; }
+
+  var accion = deseo.replace(/^(quiero|necesito|me gustaría|deseo)\s+(que\s+)?/i, '').replace(/[.]$/, '');
+
+  var pista = "Tu petición tiene cuatro partes: contexto, tarea, formato y ejemplo. " +
+    "Aquí está armada con lo que escribiste. Si alguna parte no aplica, quítala antes de usarla.";
+  document.getElementById('pista').textContent = pista;
+
+  var prompt = "Soy un usuario que necesita apoyo con una tarea (contexto). " +
+    "\n\nTarea: " + capitalizar(accion) + ".\n" +
+    "Para: " + publico + ".\n" +
+    "Formato: " + formato + ".\n" +
+    "Ejemplo de tono: claro, directo y sin tecnicismos innecesarios.\n\n" +
+    "Si falta información para hacerlo bien, pregúntame antes de inventar. Al terminar, revisa que el resultado cumpla el formato pedido.";
+
+  document.getElementById('prompt').textContent = prompt;
+
+  var descripcion = "Usa esta skill cuando el usuario pida: " + accion + ".";
+
+  var skill = "---\n" +
+    "name: " + capitalizar(nombre.replace(/-/g, ' ')) + "\n" +
+    "description: " + descripcion + "\n" +
+    "---\n\n" +
+    "## Cuándo usar esta skill\n" +
+    "Úsala cuando el usuario pida: " + accion + ".\n\n" +
+    "## Pasos\n" +
+    "1. Lee con atención la petición completa del usuario.\n" +
+    "2. Repite con tus palabras el objetivo y el formato antes de empezar.\n" +
+    "3. Prepara el contenido respetando el formato: " + formato + ".\n" +
+    "4. Adapta el lenguaje para: " + publico + ".\n" +
+    "5. Revisa que el resultado tenga todas las partes pedidas.\n" +
+    "6. Entrega el resultado listo para copiar y pegar, sin explicaciones extra.\n\n" +
+    "## Reglas\n" +
+    "- No inventes datos, cifras ni fuentes. Si falta información, pregunta.\n" +
+    "- Usa español de México, sencillo y directo.\n" +
+    "- Si el usuario pide un archivo, indica el nombre y el formato exactos.\n" +
+    "- Si el resultado no cumple el formato, corrígelo antes de entregarlo.\n\n" +
+    "## Ejemplo de petición\n" +
+    "@" + nombre + " " + accion + "\n";
+
+  var command = "Aplica la skill @" + nombre + " a lo siguiente:\n\n$ARGUMENTS\n\n" +
+    "Entrega el resultado con el formato: " + formato + ", adaptado para " + publico + ".\n" +
+    "Si falta información, pregunta antes de inventar.";
+
+  document.getElementById('skill').textContent = skill;
+  document.getElementById('command').textContent = command;
+  document.getElementById('rutaSkill').innerHTML = '<strong>Dónde va:</strong> <code>.opencode/skills/' + nombre + '/SKILL.md</code>';
+  document.getElementById('rutaCommand').innerHTML = '<strong>Dónde va:</strong> <code>.opencode/commands/' + nombre + '.md</code>';
+
+  document.getElementById('panelSkill').style.display = (frecuencia === 'skill' || frecuencia === 'ambos') ? 'block' : 'none';
+  document.getElementById('panelCommand').style.display = (frecuencia === 'command' || frecuencia === 'ambos') ? 'block' : 'none';
+  document.getElementById('resultados').classList.remove('oculto');
+  document.getElementById('resultados').scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

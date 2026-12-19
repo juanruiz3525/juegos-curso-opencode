@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juego de repaso — Módulo 2</title>
+<style>
+ body{font-family:"Segoe UI",Arial,sans-serif;background:#f4f7fa;color:#222;padding:20px;margin:0}
+ .card{max-width:760px;margin:auto;background:#fff;border-radius:16px;padding:28px;box-shadow:0 4px 18px #0002}
+ h1{color:#1f4e79;font-size:26px;margin-top:0}
+ .opcion{display:block;width:100%;text-align:left;padding:14px;margin:10px 0;border:2px solid #cbd5e1;border-radius:10px;background:#fff;font-size:18px;cursor:pointer}
+ .opcion:hover{border-color:#2e86ab;background:#eef7fb}
+ .correcta{background:#e6ffed;border-color:#2e7d32}
+ .incorrecta{background:#ffebee;border-color:#c62828}
+ #resultado{font-size:20px;font-weight:bold;margin-top:16px;color:#1f4e79}
+ button.reiniciar{margin-top:18px;padding:10px 18px;font-size:16px;border:0;border-radius:8px;background:#1f4e79;color:#fff;cursor:pointer}
+ .progreso{color:#64748b;font-size:15px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="card">
+ <h1>Juego de repaso — Módulo 2</h1>
+ <p>El entorno: modelo, sesión, proyecto y archivos</p>
+ <div class="progreso" id="progreso"></div>
+ <div id="pregunta"></div>
+ <div id="resultado"></div>
+ <button class="reiniciar" onclick="reiniciar()">Volver a jugar</button>
+</div>
+<script>
+const preguntas=[{p:"¿Qué es una sesión en OpenCode?",o:["Una carpeta de archivos", "Una conversación con su propio historial", "Un tipo de modelo"],r:1},
+{p:"¿Con qué comando cambias de modelo?",o:["/cambiar", "/models", "/modelo"],r:1},
+{p:"¿Dónde se guardan los archivos que crea la IA?",o:["En internet", "En la carpeta del proyecto abierto", "En el correo"],r:1}];
+let actual=0,aciertos=0;
+function mostrar(){
+ const q=preguntas[actual];
+ document.getElementById('resultado').textContent='';
+ document.getElementById('progreso').textContent='Pregunta '+(actual+1)+' de '+preguntas.length;
+ document.getElementById('pregunta').innerHTML='<h2>'+q.p+'</h2>'+q.o.map((t,i)=>'<button class="opcion" onclick="responder('+i+')">'+String.fromCharCode(65+i)+'. '+t+'</button>').join('');
+}
+function responder(i){
+ const q=preguntas[actual], b=document.querySelectorAll('.opcion');
+ if(i===q.r){aciertos++;b[i].className+=' correcta';}
+ else{b[i].className+=' incorrecta';b[q.r].className+=' correcta';}
+ actual++;
+ if(actual<preguntas.length){setTimeout(mostrar,1000);}
+ else{document.getElementById('progreso').textContent='';document.getElementById('resultado').textContent='Terminaste: '+aciertos+' de '+preguntas.length+' correctas.';}
+}
+function reiniciar(){actual=0;aciertos=0;mostrar();}
+mostrar();
+</script>
+</body>
+</html>

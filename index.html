@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juegos de repaso — Curso OpenCode</title>
+<style>
+  :root { --azul:#1f4e79; --azul2:#2e86ab; --verde:#2e7d32; --fondo:#f4f7fa; --texto:#1f2937; --gris:#64748b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Segoe UI",Arial,sans-serif; background:var(--fondo); color:var(--texto); }
+  header { background:linear-gradient(135deg,#1f4e79,#2e86ab); color:#fff; padding:38px 20px 30px; text-align:center; }
+  header h1 { margin:0 0 8px; font-size:clamp(24px,4vw,36px); }
+  header p { margin:0; font-size:clamp(15px,2vw,18px); opacity:.95; }
+  main { max-width:1040px; margin:0 auto; padding:28px 18px 50px; }
+  .intro { background:#fff; border-left:6px solid var(--azul2); border-radius:12px; padding:16px 20px; margin-bottom:24px; box-shadow:0 2px 10px #0001; line-height:1.55; }
+  .intro strong { color:var(--azul); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:18px; }
+  .card { display:flex; flex-direction:column; background:#fff; border-radius:16px; padding:20px; text-decoration:none; color:var(--texto); box-shadow:0 3px 14px #0002; border:2px solid transparent; transition:transform .15s, border-color .15s, box-shadow .15s; }
+  .card:hover, .card:focus-visible { transform:translateY(-3px); border-color:var(--azul2); box-shadow:0 8px 20px #0003; outline:none; }
+  .num { align-self:flex-start; background:#e8f2fa; color:var(--azul); font-weight:700; font-size:13px; padding:4px 10px; border-radius:999px; margin-bottom:10px; }
+  .card h2 { margin:0 0 6px; font-size:20px; color:var(--azul); }
+  .card .tema { margin:0 0 16px; color:var(--gris); font-size:15px; line-height:1.45; flex:1; }
+  .btn { align-self:flex-start; background:var(--azul); color:#fff; font-weight:600; padding:9px 14px; border-radius:9px; font-size:15px; }
+  .card:hover .btn { background:var(--azul2); }
+  .seccion { margin-top:34px; }
+  .seccion h2 { color:var(--azul); font-size:22px; margin:0 0 12px; }
+  .card.tool { border:2px dashed #9fc5dc; }
+  .card.tool .num { background:#e8f7ec; color:var(--verde); }
+  footer { text-align:center; color:var(--gris); font-size:14px; padding:10px 18px 34px; }
+  @media (prefers-reduced-motion: reduce) { .card { transition:none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Juegos de repaso</h1>
+  <p>Curso-taller: Aprender a usar OpenCode con IA gratuita · 20 horas</p>
+</header>
+<main>
+  <div class="intro">
+    <strong>¿Cómo se juega?</strong> Elige el módulo y pulsa <em>Jugar ahora</em>. Cada juego es una actividad breve para repasar lo aprendido en clase. Funciona en la computadora o en el celular, sin instalar nada.
+  </div>
+  <div class="grid">
+      <a class="card" href="juego_modulo1.html">
+        <span class="num">Módulo 1</span>
+        <h2>Juego de repaso</h2>
+        <p class="tema">¿Qué es OpenCode y cómo se instala?</p>
+        <span class="btn">Jugar ahora →</span>
+      </a>
+      <a class="card" href="juego_modulo2.html">
+        <span class="num">Módulo 2</span>
+        <h2>Juego de repaso</h2>
+        <p class="tema">El entorno: modelo, sesión, proyecto y archivos</p>
+        <span class="btn">Jugar ahora →</span>
+      </a>
+      <a class="card" href="juego_modulo3.html">
+        <span class="num">Módulo 3</span>
+        <h2>Juego de repaso</h2>
+        <p class="tema">Modelos gratuitos: cuáles usar y cuándo</p>
+        <span class="btn">Jugar ahora →</span>
+      </a>
+      <a class="card" href="juego_modulo4.html">
+        <span class="num">Módulo 4</span>
+        <h2>Juego de repaso</h2>
+        <p class="tema">Cómo pedir las cosas (prompts)</p>
+        <span class="btn">Jugar ahora →</span>
+      </a>
+      <a class="card" href="juego_modulo5.html">
+        <span class="num">Módulo 5</span>
+        <h2>Juego de repaso</h2>
+        <p class="tema">Crear archivos, resúmenes y juegos sencillos</p>
+        <span class="btn">Jugar ahora →</span>
+      </a>
+      <a class="card" href="juego_modulo6.html">
+        <span class="num">Módulo 6</span>
+        <h2>Juego de repaso</h2>
+        <p class="tema">Skills: instrucciones que se reutilizan</p>
+        <span class="btn">Jugar ahora →</span>
+      </a>
+      <a class="card" href="juego_modulo7.html">
+        <span class="num">Módulo 7</span>
+        <h2>Juego de repaso</h2>
+        <p class="tema">Commands y automatización ligera</p>
+        <span class="btn">Jugar ahora →</span>
+      </a>
+      <a class="card" href="juego_modulo8.html">
+        <span class="num">Módulo 8</span>
+        <h2>Juego de repaso</h2>
+        <p class="tema">OpenCode + Gemini / Claude / ChatGPT</p>
+        <span class="btn">Jugar ahora →</span>
+      </a>
+      <a class="card" href="juego_modulo9.html">
+        <span class="num">Módulo 9</span>
+        <h2>Juego de repaso</h2>
+        <p class="tema">Ventajas, límites y uso responsable</p>
+        <span class="btn">Jugar ahora →</span>
+      </a>
+      <a class="card" href="juego_modulo10.html">
+        <span class="num">Módulo 10</span>
+        <h2>Juego de repaso</h2>
+        <p class="tema">Proyecto final integrador</p>
+        <span class="btn">Jugar ahora →</span>
+      </a>
+  </div>
+  <div class="seccion">
+    <h2>Herramienta del curso</h2>
+    <div class="grid">
+      <a class="card tool" href="generador_skills.html">
+        <span class="num">Módulos 6 y 7</span>
+        <h2>Generador de skills y commands</h2>
+        <p class="tema">Arma tus propias skills (SKILL.md) y commands (/nombre) listos para copiar en tu proyecto. Se usa en los módulos 6 y 7.</p>
+        <span class="btn">Abrir herramienta →</span>
+      </a>
+    </div>
+  </div>
+</main>
+<footer>Los juegos funcionan directo en el navegador: no necesitas descargar archivos.</footer>
+</body>
+</html>
