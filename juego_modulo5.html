@@ -5,47 +5,283 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Juego de repaso — Módulo 5</title>
 <style>
- body{font-family:"Segoe UI",Arial,sans-serif;background:#f4f7fa;color:#222;padding:20px;margin:0}
- .card{max-width:760px;margin:auto;background:#fff;border-radius:16px;padding:28px;box-shadow:0 4px 18px #0002}
- h1{color:#1f4e79;font-size:26px;margin-top:0}
- .opcion{display:block;width:100%;text-align:left;padding:14px;margin:10px 0;border:2px solid #cbd5e1;border-radius:10px;background:#fff;font-size:18px;cursor:pointer}
- .opcion:hover{border-color:#2e86ab;background:#eef7fb}
- .correcta{background:#e6ffed;border-color:#2e7d32}
- .incorrecta{background:#ffebee;border-color:#c62828}
- #resultado{font-size:20px;font-weight:bold;margin-top:16px;color:#1f4e79}
- button.reiniciar{margin-top:18px;padding:10px 18px;font-size:16px;border:0;border-radius:8px;background:#1f4e79;color:#fff;cursor:pointer}
- .progreso{color:#64748b;font-size:15px;margin-bottom:8px}
+  :root{
+    --azul:#12395c; --azul2:#1f4e79; --cian:#2e86ab; --cian-claro:#e8f4fb;
+    --verde:#2e7d32; --verde-claro:#e8f7ec; --rojo:#c62828; --rojo-claro:#fdecec;
+    --fondo:#eef3f8; --tarjeta:#ffffff; --texto:#1f2937; --gris:#5b6b7c; --linea:#d9e4ef;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; display:flex; flex-direction:column;
+    font-family:"Segoe UI",system-ui,Arial,sans-serif; color:var(--texto);
+    background:radial-gradient(1100px 480px at 50% -12%, #d9eafb 0%, transparent 62%), var(--fondo);
+  }
+  a{color:var(--azul2)}
+  .barra{
+    position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between;
+    gap:10px; padding:10px 16px; background:rgba(255,255,255,.94);
+    backdrop-filter:blur(8px); border-bottom:1px solid var(--linea);
+  }
+  .marca{display:flex; align-items:center; gap:9px; font-size:14px; font-weight:600; color:var(--azul2)}
+  .punto{width:10px; height:10px; border-radius:50%; background:var(--cian); box-shadow:0 0 0 4px #2e86ab22}
+  .acciones{display:flex; gap:8px; flex-wrap:wrap}
+  .btn-fantasma{
+    display:inline-flex; align-items:center; gap:6px; padding:8px 13px; font-size:14px; font-weight:600;
+    color:var(--azul2); background:#fff; border:1.5px solid var(--linea); border-radius:10px;
+    text-decoration:none; cursor:pointer; transition:background .15s, border-color .15s, color .15s;
+  }
+  .btn-fantasma:hover, .btn-fantasma:focus-visible{background:var(--cian-claro); border-color:var(--cian); color:var(--azul)}
+  .btn-fantasma.rojo:hover, .btn-fantasma.rojo:focus-visible{background:var(--rojo-claro); border-color:var(--rojo); color:var(--rojo)}
+  .contenedor{width:100%; max-width:780px; margin:0 auto; padding:22px 16px 34px; flex:1}
+  .hero{
+    position:relative; overflow:hidden; border-radius:20px; padding:24px 22px;
+    color:#fff; background:linear-gradient(135deg,#12395c 0%,#1f4e79 55%,#2e86ab 100%);
+    box-shadow:0 10px 28px #12395c33;
+  }
+  .hero::after{
+    content:""; position:absolute; right:-40px; top:-50px; width:200px; height:200px;
+    border-radius:50%; background:#ffffff14;
+  }
+  .etiqueta{
+    display:inline-block; padding:5px 12px; border-radius:999px; font-size:12.5px; font-weight:700;
+    letter-spacing:.5px; text-transform:uppercase; background:#ffffff26; border:1px solid #ffffff40;
+  }
+  .hero h1{margin:12px 0 6px; font-size:clamp(22px,3.4vw,30px); line-height:1.2}
+  .hero .subtitulo{margin:0; font-size:clamp(14px,1.9vw,16px); opacity:.92; max-width:56ch}
+  .datos{display:flex; flex-wrap:wrap; gap:6px 10px; margin-top:14px; font-size:13px; opacity:.9}
+  .datos span{display:inline-flex; align-items:center; gap:6px}
+  .panel{
+    margin-top:18px; background:var(--tarjeta); border-radius:18px; padding:22px;
+    box-shadow:0 6px 22px #12395c14; border:1px solid #ffffff;
+  }
+  .fila{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px}
+  .progresoTexto{font-size:14px; font-weight:600; color:var(--gris)}
+  .marcador{
+    font-size:13px; font-weight:700; color:var(--verde); background:var(--verde-claro);
+    padding:4px 10px; border-radius:999px;
+  }
+  .barraProgreso{height:9px; border-radius:999px; background:#e6eef6; overflow:hidden; margin-bottom:20px}
+  .barraProgreso > div{
+    height:100%; width:0; border-radius:999px;
+    background:linear-gradient(90deg,#2e86ab,#43b3a0); transition:width .35s ease;
+  }
+  .pregunta{
+    font-size:clamp(18px,2.4vw,21px); font-weight:700; color:var(--azul); line-height:1.35;
+    margin:0 0 16px; min-height:2.2em;
+  }
+  .opciones{display:grid; gap:10px}
+  .opcion{
+    display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:13px 14px;
+    font-size:16.5px; font-family:inherit; color:var(--texto); background:#fbfdff;
+    border:2px solid var(--linea); border-radius:13px; cursor:pointer;
+    transition:border-color .15s, background .15s, transform .1s;
+  }
+  .opcion:hover:not(:disabled), .opcion:focus-visible:not(:disabled){
+    border-color:var(--cian); background:var(--cian-claro); transform:translateY(-1px); outline:none;
+  }
+  .opcion:disabled{cursor:default}
+  .letra{
+    flex:0 0 32px; width:32px; height:32px; display:grid; place-items:center; border-radius:9px;
+    background:#e8eef6; color:var(--azul2); font-weight:800; font-size:15px;
+  }
+  .opcion.correcta{background:var(--verde-claro); border-color:var(--verde)}
+  .opcion.correcta .letra{background:var(--verde); color:#fff}
+  .opcion.incorrecta{background:var(--rojo-claro); border-color:var(--rojo)}
+  .opcion.incorrecta .letra{background:var(--rojo); color:#fff}
+  .retro{
+    margin-top:16px; padding:12px 14px; border-radius:12px; font-size:15.5px; font-weight:600;
+    min-height:48px; display:flex; align-items:center; gap:9px; background:#f5f9fd; color:var(--gris);
+    border:1px dashed var(--linea);
+  }
+  .retro.bien{background:var(--verde-claro); color:var(--verde); border-color:#b7e0c2; border-style:solid}
+  .retro.mal{background:var(--rojo-claro); color:var(--rojo); border-color:#f0c4c4; border-style:solid}
+  .resultado{text-align:center; padding:30px 22px}
+  .aro{
+    width:132px; height:132px; margin:4px auto 18px; border-radius:50%; display:grid; place-items:center;
+    background:conic-gradient(var(--cian) 0deg, #e6eef6 0deg); transition:background .5s ease;
+  }
+  .aro > div{
+    width:104px; height:104px; border-radius:50%; background:#fff; display:grid; place-items:center;
+    font-size:27px; font-weight:800; color:var(--azul); box-shadow:inset 0 0 0 1px var(--linea);
+  }
+  .resultado h2{margin:0 0 8px; color:var(--azul); font-size:clamp(21px,3vw,26px)}
+  .resultado p{margin:0 0 6px; color:var(--gris); font-size:16px; line-height:1.5}
+  .resultado .detalle{font-size:14.5px; margin-bottom:20px}
+  .botones{display:flex; flex-wrap:wrap; gap:10px; justify-content:center}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px 20px;
+    font-size:16px; font-weight:700; font-family:inherit; border-radius:12px; border:2px solid var(--azul2);
+    background:var(--azul2); color:#fff; text-decoration:none; cursor:pointer;
+    transition:background .15s, border-color .15s, transform .1s;
+  }
+  .btn:hover, .btn:focus-visible{background:var(--cian); border-color:var(--cian); transform:translateY(-1px); outline:none}
+  .btn.secundario{background:#fff; color:var(--azul2)}
+  .btn.secundario:hover, .btn.secundario:focus-visible{background:var(--cian-claro); color:var(--azul)}
+  .pie{
+    text-align:center; font-size:13.5px; color:var(--gris); padding:16px 18px 26px; line-height:1.6;
+  }
+  .pie a{font-weight:600}
+  [hidden]{display:none !important}
+  @media (max-width:520px){
+    .contenedor{padding:16px 12px 28px}
+    .panel{padding:18px 16px; border-radius:15px}
+    .marca span.texto{display:none}
+    .opcion{font-size:15.5px; padding:12px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important; animation:none !important}
+  }
 </style>
 </head>
 <body>
-<div class="card">
- <h1>Juego de repaso — Módulo 5</h1>
- <p>Crear archivos, resúmenes y juegos sencillos</p>
- <div class="progreso" id="progreso"></div>
- <div id="pregunta"></div>
- <div id="resultado"></div>
- <button class="reiniciar" onclick="reiniciar()">Volver a jugar</button>
-</div>
+<header class="barra">
+  <div class="marca"><span class="punto" aria-hidden="true"></span><span class="texto">Curso OpenCode · Juego de repaso</span></div>
+  <nav class="acciones" aria-label="Acciones del juego">
+    <a class="btn-fantasma" href="https://juanruiz3525.github.io/juegos-curso-opencode/">⌂ Inicio</a>
+    <button class="btn-fantasma rojo" id="btnFinalizar" type="button">⚑ Finalizar</button>
+  </nav>
+</header>
+
+<main class="contenedor">
+  <section class="hero">
+    <span class="etiqueta">Módulo 5</span>
+    <h1>Juego de repaso</h1>
+    <p class="subtitulo">Crear archivos, resúmenes y juegos sencillos</p>
+    <div class="datos">
+      <span>🎯 3 preguntas</span>
+      <span>⏱️ 2 minutos</span>
+      <span>💻 Sin instalar nada</span>
+    </div>
+  </section>
+
+  <section class="panel" id="panelJuego" aria-labelledby="pregunta">
+    <div class="fila">
+      <span class="progresoTexto" id="progresoTexto">Pregunta 1 de 3</span>
+      <span class="marcador" id="marcador">Aciertos: 0</span>
+    </div>
+    <div class="barraProgreso" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="barraCaja">
+      <div id="barra"></div>
+    </div>
+    <h2 class="pregunta" id="pregunta"></h2>
+    <div class="opciones" id="opciones"></div>
+    <div class="retro" id="retro" role="status" aria-live="polite">Elige una opción para responder.</div>
+  </section>
+
+  <section class="panel resultado" id="panelFinal" hidden>
+    <div class="aro" id="aro"><div id="porcentaje">0%</div></div>
+    <h2 id="tituloFinal">¡Terminaste!</h2>
+    <p id="textoFinal"></p>
+    <p class="detalle" id="detalleFinal"></p>
+    <div class="botones">
+      <button class="btn" id="btnOtra" type="button">Volver a jugar</button>
+      <a class="btn secundario" href="https://juanruiz3525.github.io/juegos-curso-opencode/">Ir al inicio</a>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  Curso-taller: Aprender a usar OpenCode con IA gratuita · 20 horas<br>
+  <a href="https://juanruiz3525.github.io/juegos-curso-opencode/">Ver todos los juegos y el generador de skills</a>
+</footer>
+
 <script>
 const preguntas=[{p:"¿Con qué se abre un archivo .html?",o:["Con Word", "Con el navegador", "Con Excel"],r:1},
 {p:"¿Qué debes hacer antes de subir un archivo?",o:["Revisarlo", "Renombrarlo", "Comprimirlo"],r:0},
 {p:"¿Qué pides para un buen resumen?",o:["Que sea corto", "Ideas principales explícitas", "Que use palabras difíciles"],r:1}];
-let actual=0,aciertos=0;
+const TOTAL=preguntas.length;
+const HOME="https://juanruiz3525.github.io/juegos-curso-opencode/";
+let actual=0, aciertos=0, contestadas=0, bloqueado=false, terminado=false;
+
+const $=id=>document.getElementById(id);
+const elPregunta=$('pregunta'), elOpciones=$('opciones'), elRetro=$('retro');
+
+function pintarProgreso(){
+  $('progresoTexto').textContent='Pregunta '+Math.min(actual+1,TOTAL)+' de '+TOTAL;
+  $('marcador').textContent='Aciertos: '+aciertos;
+  const pct=Math.round((contestadas/TOTAL)*100);
+  $('barra').style.width=pct+'%';
+  $('barraCaja').setAttribute('aria-valuenow',String(contestadas));
+}
+
 function mostrar(){
- const q=preguntas[actual];
- document.getElementById('resultado').textContent='';
- document.getElementById('progreso').textContent='Pregunta '+(actual+1)+' de '+preguntas.length;
- document.getElementById('pregunta').innerHTML='<h2>'+q.p+'</h2>'+q.o.map((t,i)=>'<button class="opcion" onclick="responder('+i+')">'+String.fromCharCode(65+i)+'. '+t+'</button>').join('');
+  if(actual>=TOTAL){ finalizar(true); return; }
+  bloqueado=false;
+  const q=preguntas[actual];
+  pintarProgreso();
+  elPregunta.textContent=q.p;
+  elRetro.className='retro';
+  elRetro.textContent='Elige una opción para responder.';
+  elOpciones.innerHTML='';
+  q.o.forEach((texto,i)=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='opcion';
+    b.innerHTML='<span class="letra">'+String.fromCharCode(65+i)+'</span><span>'+texto+'</span>';
+    b.addEventListener('click',()=>responder(i));
+    elOpciones.appendChild(b);
+  });
 }
+
 function responder(i){
- const q=preguntas[actual], b=document.querySelectorAll('.opcion');
- if(i===q.r){aciertos++;b[i].className+=' correcta';}
- else{b[i].className+=' incorrecta';b[q.r].className+=' correcta';}
- actual++;
- if(actual<preguntas.length){setTimeout(mostrar,1000);}
- else{document.getElementById('progreso').textContent='';document.getElementById('resultado').textContent='Terminaste: '+aciertos+' de '+preguntas.length+' correctas.';}
+  if(bloqueado || terminado) return;
+  bloqueado=true;
+  const q=preguntas[actual];
+  const botones=[...elOpciones.querySelectorAll('.opcion')];
+  botones.forEach(b=>b.disabled=true);
+  contestadas++;
+  if(i===q.r){
+    aciertos++;
+    botones[i].classList.add('correcta');
+    elRetro.className='retro bien';
+    elRetro.textContent='✅ ¡Correcto!';
+  }else{
+    botones[i].classList.add('incorrecta');
+    botones[q.r].classList.add('correcta');
+    elRetro.className='retro mal';
+    elRetro.textContent='❌ Casi. La respuesta correcta es la '+String.fromCharCode(65+q.r)+'.';
+  }
+  pintarProgreso();
+  setTimeout(()=>{
+    if(terminado) return;
+    actual++;
+    mostrar();
+  },1250);
 }
-function reiniciar(){actual=0;aciertos=0;mostrar();}
+
+function finalizar(completo){
+  if(terminado) return;
+  terminado=true;
+  $('panelJuego').hidden=true;
+  $('panelFinal').hidden=false;
+  const pct=TOTAL?Math.round((aciertos/TOTAL)*100):0;
+  const grados=Math.round((pct/100)*360);
+  $('aro').style.background='conic-gradient(var(--cian) '+grados+'deg, #e6eef6 '+grados+'deg)';
+  $('porcentaje').textContent=pct+'%';
+  let titulo,texto;
+  if(pct===100){ titulo='¡Perfecto!'; texto='Acertaste todas las preguntas. Dominas este módulo.'; }
+  else if(pct>=67){ titulo='¡Muy bien!'; texto='Ya tienes lo principal. Repasa lo que falló y vuelve a intentarlo.'; }
+  else if(pct>=34){ titulo='Buen intento'; texto='Vas por buen camino. Repasa el manual del módulo y juega otra vez.'; }
+  else { titulo='A repasar'; texto='No te preocupes: lee el manual del módulo y vuelve a jugar. Se aprende practicando.'; }
+  $('tituloFinal').textContent=titulo;
+  $('textoFinal').textContent=texto;
+  $('detalleFinal').textContent = completo
+    ? 'Acertaste '+aciertos+' de '+TOTAL+' preguntas.'
+    : 'Terminaste antes: respondiste '+contestadas+' de '+TOTAL+' preguntas y acertaste '+aciertos+'.';
+  $('btnFinalizar').hidden=true;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function reiniciar(){
+  actual=0; aciertos=0; contestadas=0; bloqueado=false; terminado=false;
+  $('panelFinal').hidden=true;
+  $('panelJuego').hidden=false;
+  $('btnFinalizar').hidden=false;
+  mostrar();
+}
+
+$('btnFinalizar').addEventListener('click',()=>finalizar(false));
+$('btnOtra').addEventListener('click',reiniciar);
+
 mostrar();
 </script>
 </body>
