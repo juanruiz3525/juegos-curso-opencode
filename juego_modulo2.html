@@ -190,7 +190,7 @@ const preguntas=[{p:"¿Qué es una sesión en OpenCode?",o:["Una carpeta de arch
 {p:"¿Dónde se guardan los archivos que crea la IA?",o:["En internet", "En la carpeta del proyecto abierto", "En el correo"],r:1}];
 const TOTAL=preguntas.length;
 const HOME="https://juanruiz3525.github.io/juegos-curso-opencode/";
-let actual=0, aciertos=0, contestadas=0, bloqueado=false, terminado=false;
+let actual=0, aciertos=0, contestadas=0, bloqueado=false, terminado=false, temporizador=null;
 
 const $=id=>document.getElementById(id);
 const elPregunta=$('pregunta'), elOpciones=$('opciones'), elRetro=$('retro');
@@ -241,7 +241,8 @@ function responder(i){
     elRetro.textContent='❌ Casi. La respuesta correcta es la '+String.fromCharCode(65+q.r)+'.';
   }
   pintarProgreso();
-  setTimeout(()=>{
+  clearTimeout(temporizador);
+  temporizador=setTimeout(()=>{
     if(terminado) return;
     actual++;
     mostrar();
@@ -251,6 +252,7 @@ function responder(i){
 function finalizar(completo){
   if(terminado) return;
   terminado=true;
+  clearTimeout(temporizador);
   $('panelJuego').hidden=true;
   $('panelFinal').hidden=false;
   const pct=TOTAL?Math.round((aciertos/TOTAL)*100):0;
@@ -272,6 +274,7 @@ function finalizar(completo){
 }
 
 function reiniciar(){
+  clearTimeout(temporizador);
   actual=0; aciertos=0; contestadas=0; bloqueado=false; terminado=false;
   $('panelFinal').hidden=true;
   $('panelJuego').hidden=false;
